@@ -14,8 +14,11 @@ import javax.inject.Inject;
 import java.io.BufferedWriter;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Objects;
+import java.io.IOException;
 
 public final class WebCrawlerMain {
 
@@ -36,8 +39,27 @@ public final class WebCrawlerMain {
 
     CrawlResult result = crawler.crawl(config.getStartPages());
     CrawlResultWriter resultWriter = new CrawlResultWriter(result);
-    // TODO: Write the crawl results to a JSON file (or System.out if the file name is empty)
+    String str_path = config.getResultPath();
+    if(str_path != null && !str_path.isEmpty()) {
+      Path path = Paths.get(str_path);
+      resultWriter.write(path);
+    } else {
+      try (Writer writer = new OutputStreamWriter(System.out)) {
+        resultWriter.write(writer);
+      } catch (IOException e) {
+        e.printStackTrace();
+      }
+    }
+
     // TODO: Write the profile data to a text file (or System.out if the file name is empty)
+    String output_path = config.getProfileOutputPath();
+
+    if (output_path != null && !output_path.isEmpty()) {
+      profiler.writeData(Paths.get(output_path));
+    } else {
+      profiler.writeData(new OutputStreamWriter(System.out));
+    }
+
   }
 
   public static void main(String[] args) throws Exception {

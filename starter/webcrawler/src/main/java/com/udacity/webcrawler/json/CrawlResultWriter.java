@@ -1,8 +1,13 @@
 package com.udacity.webcrawler.json;
-
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.Writer;
 import java.nio.file.Path;
 import java.util.Objects;
+
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.BufferedWriter;
+import java.nio.file.Files;
 
 /**
  * Utility class to write a {@link CrawlResult} to file.
@@ -28,7 +33,12 @@ public final class CrawlResultWriter {
   public void write(Path path) {
     // This is here to get rid of the unused variable warning.
     Objects.requireNonNull(path);
-    // TODO: Fill in this method.
+
+    try(BufferedWriter writer = Files.newBufferedWriter(path)) {
+      write(writer);
+    } catch (IOException e) {
+      throw new RuntimeException("Failed to write CrawlerResult", e);
+    }
   }
 
   /**
@@ -37,8 +47,13 @@ public final class CrawlResultWriter {
    * @param writer the destination where the crawl result data should be written.
    */
   public void write(Writer writer) {
-    // This is here to get rid of the unused variable warning.
     Objects.requireNonNull(writer);
-    // TODO: Fill in this method.
+    ObjectMapper objectMapper = new ObjectMapper();
+    objectMapper.disable(com.fasterxml.jackson.core.JsonGenerator.Feature.AUTO_CLOSE_TARGET);
+    try {
+      objectMapper.writeValue(writer, result);
+    } catch(IOException e) {
+      throw new RuntimeException("Failed to write CrawlResult", e);
+    }
   }
 }
